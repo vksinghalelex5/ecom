@@ -1,0 +1,9 @@
+{
+  "name": "ecomindore",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "test": "node test/smoke.js && node test/shop.js" },
+  "dependencies": { "express": "^4.21.2", "pg": "^8.13.1" }
+}
