@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your cart and checkout | Ecomindore</title><meta name="description" content="Marketplace management, online stores and digital marketing for sellers, from Indore.">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
+<body data-page="cart"><header id="top"></header><main>
+<section class="wrap split top" id="cart"><div><h1>Your cart</h1><div id="cartItems"></div>
+<div class="row"><input id="coupon" placeholder="Coupon code" aria-label="Coupon code"><button class="btn ghost" id="applyCoupon" type="button">Apply</button></div>
+<div id="totals" aria-live="polite"></div><a id="waCart" class="btn ghost" target="_blank" rel="noopener" hidden>Ask about this cart on WhatsApp</a></div>
+<form id="checkout" class="stack panel"><h2>Checkout</h2><p id="loginHint"><a href="/buyer">Log in or register as a buyer</a> to see this order in your account.</p><label>Your name<input name="name" type="text" required autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Phone<input name="phone" type="tel" required autocomplete="tel"></label><label>Business name (optional)<input name="business" type="text" ></label>
+<fieldset id="addr" class="stack" hidden><legend>Delivery address</legend><label>House, street, area<input name="line" type="text" autocomplete="street-address"></label><label>City<input name="city" type="text" autocomplete="address-level2"></label><label>State<input name="state" type="text" autocomplete="address-level1"></label><label>PIN code<input name="pin" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></fieldset>
+<p class="note">Pay with UPI (Google Pay, PhonePe, Paytm), credit card, debit card or netbanking.</p>
+<label class="check"><input type="checkbox" required> I accept the <a href="/policies">terms and refund policy</a></label>
+<button class="btn" id="pay">Place order</button><p class="msg" aria-live="polite"></p></form></section>
+</main><footer id="foot"></footer></body></html>
