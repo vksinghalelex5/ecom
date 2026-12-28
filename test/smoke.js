@@ -1,0 +1,42 @@
+import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+import os from 'node:os'; import path from 'node:path'; import fs from 'node:fs';
+const file = path.join(os.tmpdir(), `ei-test-${process.pid}.json`), base = 'http://127.0.0.1:3999';
+const srv = spawn(process.execPath, ['server.js'], { env: { PATH: process.env.PATH, PORT: '3999', DATA_FILE: file, DATABASE_URL: process.env.TEST_DB || '', ADMIN_PASSWORD: 'test-only-pass', RAZORPAY_WEBHOOK_SECRET: 'hook-test' } });
+srv.stderr.pipe(process.stderr);
+const call = async (url, body, opts = {}) => { const r = await fetch(base + url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', ...opts.headers }, body: typeof body === 'string' ? body : JSON.stringify(body), ...opts.init } : { headers: opts.headers }); const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; } return { s: r.status, d, r }; };
+try {
+  for (let i = 0; i < 50; i++) { try { await fetch(base + '/healthz'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+  for (const p of ['/', '/store', '/tools', '/book', '/track', '/admin', '/policies']) assert.equal((await call(p)).s, 200, p);
+  assert.equal((await call('/nope')).s, 404);
+  for (const p of ['/server.js', '/data/catalog.json', '/../server.js']) assert.equal((await call(p)).s, 404, p);
+  const q = (await call('/api/quote', { items: [{ id: 'ms-start', qty: 2, price: 1 }] })).d;
+  assert.equal(q.subtotal, 9998); assert.equal(q.total, 9998 + Math.round(9998 * .18));
+  const who = { name: 'Test User', email: 'T@example.com', phone: '9999999999' };
+  assert.equal((await call('/api/orders', { ...who, items: [] })).s, 400);
+  const o = (await call('/api/orders', { ...who, items: [{ id: 'photo', qty: 1 }] })).d;
+  assert.match(o.id, /^EI-/); assert.equal(o.razorpay, null);
+  assert.equal((await call('/api/track', { id: o.id, email: 'x@example.com' })).s, 404);
+  assert.equal((await call('/api/track', { id: o.id, email: 't@example.com' })).d.status, 'Received');
+  assert.equal((await call('/api/orders/verify', { id: o.id, razorpay_payment_id: 'p', razorpay_signature: 's' })).s, 400);
+  const slot = (await call('/api/slots')).d[0];
+  assert.equal((await call('/api/bookings', { ...who, slot })).s, 200);
+  assert.equal((await call('/api/bookings', { ...who, slot })).s, 409);
+  assert.equal((await call('/api/leads', { ...who, name: '=HYPERLINK(1)', message: 'hi' })).s, 200);
+  assert.equal((await call('/api/admin/data')).s, 401);
+  assert.equal((await call('/api/admin/login', { password: 'wrong' })).s, 401);
+  const login = await call('/api/admin/login', { password: 'test-only-pass' });
+  const headers = { cookie: login.r.headers.get('set-cookie').split(';')[0] };
+  const data = (await call('/api/admin/data', null, { headers })).d;
+  assert.equal(data.stats.orders, 1);
+  assert.match((await call('/api/admin/export/leads.csv', null, { headers })).d, /"'=HYPERLINK/);
+  const cat = { ...data.catalog, pricesConfirmed: true, coupons: [{ code: 'ten', percent: 10 }] };
+  assert.equal((await call('/api/admin/catalog', cat, { headers, init: { method: 'PUT' } })).s, 200);
+  assert.equal((await call('/api/quote', { items: [{ id: 'photo' }], coupon: 'TEN' })).d.discount, 200);
+  assert.equal((await call(`/api/admin/orders/${o.id}`, { status: 'Confirmed', paid: true }, { headers })).s, 200);
+  const sig = crypto.createHmac('sha256', 'hook-test').update('{}').digest('hex');
+  assert.equal((await call('/api/razorpay/webhook', '{}', { headers: { 'x-razorpay-signature': sig } })).s, 200);
+  assert.equal((await call('/api/razorpay/webhook', '{}', { headers: { 'x-razorpay-signature': 'no' } })).s, 400);
+  console.log('All smoke tests passed');
+} finally { srv.kill(); fs.rmSync(file, { force: true }); }
