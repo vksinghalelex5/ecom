@@ -1,0 +1,23 @@
+{
+ "plans": [
+  {"id":"amz-start","market":"Amazon","name":"Amazon Launch","price":7999,"cycle":"month","points":["Seller account setup and health check","Up to 25 listings optimised","Keyword research","Monthly performance report"]},
+  {"id":"amz-scale","market":"Amazon","name":"Amazon Scale","price":14999,"cycle":"month","points":["Up to 100 listings","A+ Content planning","Sponsored ads management (ad spend extra)","FBA stock planning","Fortnightly review call"]},
+  {"id":"fk-start","market":"Flipkart","name":"Flipkart Launch","price":6999,"cycle":"month","points":["Account and catalog setup","Up to 25 listings","Order and return monitoring","Monthly report"]},
+  {"id":"fk-scale","market":"Flipkart","name":"Flipkart Scale","price":12999,"cycle":"month","points":["Up to 100 listings","Listing quality improvement","Flipkart Ads management (ad spend extra)","Fortnightly review call"]},
+  {"id":"ms-start","market":"Meesho","name":"Meesho Launch","price":4999,"cycle":"month","points":["Account setup","Up to 40 catalogs","Price and margin guidance","Monthly report"]},
+  {"id":"ms-scale","market":"Meesho","name":"Meesho Scale","price":9999,"cycle":"month","points":["Up to 150 catalogs","Meesho Ads management (ad spend extra)","Return and RTO review","Fortnightly review call"]},
+  {"id":"d2c-store","market":"Website","name":"D2C Online Store","price":24999,"cycle":"one-time","points":["Your own branded store","Payment gateway setup","Mobile-first design","Basic SEO"]},
+  {"id":"mkt-growth","market":"Marketing","name":"Digital Growth","price":11999,"cycle":"month","points":["Social media calendar","Meta and Google ads management (ad spend extra)","SEO improvements","Monthly report"]}
+ ],
+ "addons": [
+  {"id":"photo","name":"Product photo editing (20 images)","price":1999},
+  {"id":"aplus","name":"A+ Content design (1 product)","price":1499},
+  {"id":"brand","name":"Brand registry assistance","price":2999},
+  {"id":"gst","name":"Marketplace onboarding document review","price":999}
+ ],
+ "coupons": [],
+ "banners": [],
+ "collectionTitle": "New Year essentials",
+ "testimonials": [],
+ "pricesConfirmed": false
+}
